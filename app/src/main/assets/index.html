@@ -426,6 +426,53 @@ html,body,#controls,.stick,.actions,.act,#cameraPad,#quickControls,#quickControl
  #cameraPad{right:12px!important;bottom:154px!important;width:68px!important;height:68px!important;font-size:9px}
 }
 </style>
+<style id="v13-landscape-and-loading">
+/* v1.3: yatay telefon ekranında kontrollerin birbirine girmesini önleyen tek yerleşim */
+#loading{background:radial-gradient(ellipse at 50% 35%,#354b49 0%,#17282d 42%,#080e12 100%)!important;padding:20px}
+.loading-card{width:min(390px,88vw);padding:28px 24px 24px;border:1px solid #c9a45f;border-radius:14px;background:linear-gradient(145deg,rgba(27,42,43,.96),rgba(9,17,21,.97));box-shadow:0 22px 80px #000c,inset 0 1px #fff2;text-align:center}
+.loading-seal{width:62px;height:62px;margin:0 auto 15px;display:grid;place-items:center;border:1px solid #e1c17b;border-radius:50%;color:#f1d79e;font:42px Georgia;box-shadow:0 0 0 6px #d5b36b12,0 0 28px #d9b66a35}
+.loading-kicker{font:700 9px Arial,sans-serif;letter-spacing:3px;color:#c9ae78}
+.loading-title{margin:9px 0 13px;color:#f4dfb4;font:700 25px Georgia,serif;letter-spacing:2px}
+.loading-rule{height:1px;margin:0 auto 15px;background:#b9915266;max-width:210px;position:relative}
+.loading-rule i{position:absolute;left:50%;top:-2px;width:5px;height:5px;background:#e9cd8e;transform:rotate(45deg)}
+.loading-subtitle{font:700 10px Arial,sans-serif;letter-spacing:1.5px;color:#e3d2ae}
+.loading-progress{height:4px;margin:17px auto 12px;max-width:220px;overflow:hidden;border-radius:8px;background:#ffffff18}
+.loading-progress i{display:block;width:42%;height:100%;border-radius:8px;background:linear-gradient(90deg,#8b6634,#f0d18d,#8b6634);box-shadow:0 0 14px #e8c47788;animation:v13LoadingSweep 1.15s ease-in-out infinite alternate}
+.loading-foot{font:9px Arial,sans-serif;letter-spacing:2px;color:#9f9b8c}
+@keyframes v13LoadingSweep{from{transform:translateX(-15%);width:32%}to{transform:translateX(190%);width:48%}}
+@media(orientation:landscape) and (max-height:620px){
+ #top{top:5px;left:8px;right:8px;gap:6px}
+ #mission{max-width:31vw;font-size:10px;padding:6px 8px}
+ #stats{min-width:94px;font-size:9px;padding:6px 8px}
+ #akceHud{top:5px;padding:5px 9px;min-width:104px;font-size:10px}
+ #quickControls{top:7px!important;right:7px!important;max-width:47vw;gap:4px}
+ #quickControls button{min-width:54px;min-height:38px;padding:5px 7px;font-size:9px}
+ #controls{height:108px!important;bottom:max(5px,env(safe-area-inset-bottom))!important;padding:0 max(9px,env(safe-area-inset-left)) 0 9px!important;align-items:flex-end!important;justify-content:space-between!important}
+ .stick{width:86px!important;height:86px!important;flex:0 0 86px!important}
+ .nub{width:42px!important;height:42px!important;left:22px!important;top:22px!important}
+ #controls .actions{grid-template-columns:repeat(4,44px)!important;grid-auto-rows:44px;gap:5px!important}
+ #controls .act{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border-radius:11px!important;font-size:8px!important;padding:0!important}
+ #cameraPad{right:12px!important;bottom:122px!important;width:62px!important;height:62px!important;font-size:8px!important}
+ #miniMap{width:68px!important;height:68px!important;bottom:118px!important;left:8px!important}
+ #hint{bottom:112px!important;max-width:42vw;white-space:normal;font-size:9px}
+ #gameMenuPanel{top:52px!important;bottom:auto!important;max-height:calc(100dvh - 60px)!important}
+ #commandPanel,#abilityPanel{top:52px!important;max-height:calc(100dvh - 60px)!important}
+ #hubPanel,#historyPanel,#storePanel{max-height:94dvh!important}
+ #customizePanel{inset:2vh 2vw!important}
+ #v16ContractHud{top:54px!important}
+ #bossHud,#shipHud{top:54px!important}
+ #horseHud{top:54px!important}
+}
+@media(orientation:landscape) and (max-height:390px){
+ #controls{height:100px!important}
+ .stick{width:76px!important;height:76px!important;flex-basis:76px!important}
+ .nub{left:18px!important;top:18px!important;width:40px!important;height:40px!important}
+ #controls .actions{grid-template-columns:repeat(4,40px)!important;grid-auto-rows:40px}
+ #controls .act{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
+ #cameraPad{bottom:112px!important;width:56px!important;height:56px!important}
+ #miniMap{bottom:108px!important;width:60px!important;height:60px!important}
+}
+</style>
 </head><body>
 <div id="loading">OSMANLI: SON KUŞATMA · 23.2 YAŞAYAN BAŞKENT<br><small style="font:13px Arial;margin-top:12px">Savaş alanı hazırlanıyor…</small></div>
 
@@ -1114,7 +1161,7 @@ let adaptiveDpr=null,perfFrames=0,perfSampleAt=0;
 function renderResolutionCap(){const small=Math.min(innerWidth,innerHeight)<720;const nativeDpr=Math.max(1,devicePixelRatio||1);return Math.min(nativeDpr,settings.quality==='high'?(small?1.6:2):1.15);}
 function applyRenderResolution(){if(!renderer)return;const cap=renderResolutionCap();if(adaptiveDpr===null)adaptiveDpr=cap;adaptiveDpr=Math.max(.85,Math.min(cap,adaptiveDpr));renderer.setPixelRatio(adaptiveDpr);renderer.setSize(innerWidth,innerHeight);}
 function sampleRenderPerformance(now){perfFrames++;if(!perfSampleAt)perfSampleAt=now;if(now-perfSampleAt<2400)return;const fps=perfFrames*1000/(now-perfSampleAt),cap=renderResolutionCap();perfFrames=0;perfSampleAt=now;if(adaptiveDpr===null)adaptiveDpr=cap;let next=adaptiveDpr;if(fps<34)next=Math.max(.85,adaptiveDpr-.10);else if(fps>54)next=Math.min(cap,adaptiveDpr+.06);if(Math.abs(next-adaptiveDpr)>.015){adaptiveDpr=next;renderer.setPixelRatio(adaptiveDpr);renderer.setSize(innerWidth,innerHeight);}}
-function setup(){if(!window.__osmanliAutosaveTimer)window.__osmanliAutosaveTimer=setInterval(()=>{if(!document.hidden){saveProgress(true);atlasSave();}},45000);const compactDevice=Math.min(innerWidth,innerHeight)<720;renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',precision:'highp',stencil:false,depth:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x788994,1);applyRenderResolution();renderer.shadowMap.enabled=settings.quality==='high';renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.domElement.id='gameCanvas';document.body.appendChild(renderer.domElement);document.body.classList.toggle('compactHud',!!settings.compactHud);clock=new THREE.Clock();let savedChapter=loadProgress();window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();adaptiveDpr=renderResolutionCap();applyRenderResolution();const small=Math.min(innerWidth,innerHeight)<720;renderer.shadowMap.enabled=settings.quality==='high';});loadChapter(savedChapter);$('cityTalkBtn').style.display='none';$('cityCoopBtn').style.display='none';$('cityTalkBtn').addEventListener('pointerdown',e=>{e.preventDefault();cityInteract();});$('cityCoopBtn').addEventListener('pointerdown',e=>{e.preventDefault();$('coopPanel').classList.add('open');});$('loading').style.display='none';animate();}
+function setup(){if(!window.__osmanliAutosaveTimer)window.__osmanliAutosaveTimer=setInterval(()=>{if(!document.hidden){saveProgress(true);atlasSave();}},45000);const compactDevice=Math.min(innerWidth,innerHeight)<720;renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',precision:'highp',stencil:false,depth:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x788994,1);applyRenderResolution();renderer.shadowMap.enabled=settings.quality==='high';renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.domElement.id='gameCanvas';document.body.appendChild(renderer.domElement);document.body.classList.toggle('compactHud',!!settings.compactHud);clock=new THREE.Clock();let savedChapter=loadProgress();const resizeGameViewport=()=>{const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight);camera.aspect=w/h;camera.updateProjectionMatrix();adaptiveDpr=null;applyRenderResolution();renderer.shadowMap.enabled=settings.quality==='high';};window.addEventListener('resize',resizeGameViewport,{passive:true});window.addEventListener('orientationchange',()=>{requestAnimationFrame(()=>requestAnimationFrame(resizeGameViewport));},{passive:true});if(window.visualViewport)window.visualViewport.addEventListener('resize',resizeGameViewport,{passive:true});loadChapter(savedChapter);$('cityTalkBtn').style.display='none';$('cityCoopBtn').style.display='none';$('cityTalkBtn').addEventListener('pointerdown',e=>{e.preventDefault();cityInteract();});$('cityCoopBtn').addEventListener('pointerdown',e=>{e.preventDefault();$('coopPanel').classList.add('open');});$('loading').style.display='none';animate();}
 const medalCatalog=[
  {id:'first',name:'İlk Zafer',desc:'İlk bölümü tamamla',goal:'1 bölüm',reward:100,ok:()=>achievementStats.completed>=1},
  {id:'veteran',name:'Tecrübeli Savaşçı',desc:'25 düşman yen',goal:'25 düşman',reward:150,ok:()=>achievementStats.kills>=25},
@@ -2679,7 +2726,7 @@ function v24CreatePanels(){
 }
 v24CreatePanels();v24BuildMenu();$('customizeClose').addEventListener('click',()=>setTimeout(openMainMenu,0));$('shopClose').addEventListener('click',()=>{if(v24OverlayFromMainMenu){v24OverlayFromMainMenu=false;setTimeout(openMainMenu,0);}});$('hubClose').addEventListener('pointerdown',()=>{if(v24OverlayFromMainMenu){v24OverlayFromMainMenu=false;setTimeout(openMainMenu,0);}});v24RefreshMenuStats();const v24BaseUpdateHud=updateHud;updateHud=function(){v24BaseUpdateHud();v24RefreshMenuStats();};
 // İlk açılış: kısa yükleme kartı, ardından doğrudan yeni ana menü.
-try{$('loading').style.display='grid';$('loading').style.zIndex='250';$('loading').innerHTML='<div style="text-align:center;font:700 17px Georgia;color:#f3d99e;letter-spacing:2px">OSMANLI · SON KUŞATMA<small style="display:block;margin-top:10px;font:11px Arial;color:#cbbd9d;letter-spacing:1px">SEFER KARARGÂHI HAZIRLANIYOR…</small><i style="display:block;width:160px;height:3px;margin:14px auto;background:linear-gradient(90deg,#7d5b2e,#f0d28d,#7d5b2e)"></i></div>';}catch(e){}
+try{$('loading').style.display='grid';$('loading').style.zIndex='250';$('loading').innerHTML='<div class="loading-card"><div class="loading-seal">☾</div><div class="loading-kicker">OSMANLI İMPARATORLUĞU</div><div class="loading-title">SON KUŞATMA</div><div class="loading-rule"><i></i></div><div class="loading-subtitle">SEFER KARARGÂHI HAZIRLANIYOR</div><div class="loading-progress"><i></i></div><div class="loading-foot">İSTANBUL · 1453 RUHU</div></div>';}catch(e){}
 setTimeout(()=>{try{$('loading').style.display='none';$('mainMenuScreen').classList.remove('hidden');document.body.classList.add('v24-main-menu-active');if(renderer&&renderer.domElement)renderer.domElement.style.visibility='hidden';v24RefreshMenuStats();v24RefreshPreview();v24RefreshPreview();if(!v24PreviewFrame)v24PreviewLoop(0);}catch(e){console.error('24.3 ana menü:',e);}},720);
 window.addEventListener('resize',()=>{if(v24PreviewRenderer&&v24PreviewRenderer.domElement.parentElement){const host=v24PreviewRenderer.domElement.parentElement;const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);v24PreviewRenderer.setSize(w,h,false);v24PreviewCamera.aspect=w/h;v24PreviewCamera.updateProjectionMatrix();}});
 showToast('24.3 · Yaşayan Sefer Karargâhı hazır.');
