@@ -1,32 +1,39 @@
-# Osmanlı: Son Kuşatma — Web sitesi ve Android projesi
+# Osmanlı: Son Kuşatma — Android oyunu ve resmî site
 
-## Oyunu aç
+## Resmî site ve APK indirme
 
-**Web sitesi:** https://burakeymen052015.github.io/osmanli-son-kusatma/
+**Resmî site:** https://burakeymen052015.github.io/osmanli-son-kusatma/
 
-**Doğrudan oyun:** https://burakeymen052015.github.io/osmanli-son-kusatma/oyun.html
+**Android APK v1.2:** https://github.com/burakeymen052015/osmanli-son-kusatma/releases/download/v1.2/app-debug.apk
 
-Web sitesi tanıtım ve ana sayfadır. Oyun ayrı sayfada açılır. Oyun sürümü: **23.4 · Tarihî Komutanlar**.
+Site artık tarayıcıdaki HTML oyununu ana oyun olarak açmaz. Ana indirme bağlantısı Android APK dosyasına gider.
 
-## Android APK oluşturma
+## Android APK'yı kurma
 
-1. Depoda **Actions** sekmesini aç.
-2. Soldan **Android APK** iş akışını seç.
-3. **Run workflow** düğmesine bas.
-4. İşlem tamamlanınca **Artifacts** bölümünden `Osmanli-Son-Kusatma-APK` dosyasını indir.
-5. ZIP içindeki `app-debug.apk` dosyasını Android cihazına kur.
+1. Resmî sitedeki **Android APK İndir** düğmesine dokun.
+2. İndirme tamamlanınca APK dosyasını aç.
+3. Android'in gösterdiği kurulum ekranını takip et.
+4. Uygulamayı açıp ana menüden seferi başlat.
 
 ## Proje yapısı
 
-- `docs/index.html`: GitHub Pages ana sitesi.
-- `docs/oyun.html`: Tarayıcıda oynanan 23.4 oyun dosyası.
-- `index.html`: Oyunun kaynak HTML dosyası.
-- `app/src/main/assets/index.html`: Android WebView uygulamasına gömülen oyun.
-- `.github/workflows/pages.yml`: Siteyi yayınlar; ana sayfa, oyun dosyası ve Three.js bağımlılığını kontrol eder.
-- `.github/workflows/build-apk.yml`: Android APK derlemesini yürütür.
+- `docs/index.html`: Android APK indirme ve tanıtım sitesi.
+- `docs/oyun.html`: Ayrı tutulan tarayıcı sürümü.
+- `index.html`: Ana oyun HTML kaynak dosyası.
+- `app/src/main/assets/index.html`: Android uygulamasına gömülen oyun.
+- `app/src/main/java/com/osmanli/sonkusatma/MainActivity.java`: Android WebView uygulaması.
+- `.github/workflows/pages.yml`: Siteyi doğrular ve GitHub Pages'e yayınlar.
+- `.github/workflows/build-apk.yml`: Android APK'yı derler, paket imzasını ve sürüm bilgisini doğrular, GitHub Release'e yükler.
 
-Oyun kayıtları tarayıcının `localStorage` alanında tutulur. Aynı tarayıcı ve site adresi kullanıldığında ana sayfadan oyuna geçmek kayıt alanını değiştirmez.
+## Android v1.2 değişiklikleri
+
+- Joystick ve kamera alanı için ayrı çoklu dokunma kimlikleri.
+- Joystick bırakıldığında hareketin takılı kalmasını önleyen iptal/yakalama temizliği.
+- Koşma tuşunda parmak ekran dışına kayınca durumun takılı kalmasını önleyen kontrol.
+- Daha büyük dokunmatik tuşlar ve daha geniş joystick.
+- Kontrol alanlarında metin seçimi ve uzun basma seçim pencerelerini engelleyen ayarlar.
+- Yatay ekranda kamera alanı ile alt tuşların çakışmasını azaltan yerleşim.
 
 ## Test notu
 
-GitHub Actions dağıtımı başarılı olsa bile gerçek cihazda açılış, dokunmatik kontroller, kayıt/yükleme ve performans ayrıca kontrol edilmelidir. Derleme sonucu tek başına oyun içi test yerine geçmez.
+GitHub Actions derlemesi APK'nın oluşturulduğunu ve imzalandığını doğrular. Gerçek Android cihazda oyun açılışı, dokunmatik kontrol hissi, kayıt/yükleme ve performans ayrıca denenmelidir. Gerçek cihaz testi yapılmadan kusursuz çalışma iddiasında bulunulmaz.
