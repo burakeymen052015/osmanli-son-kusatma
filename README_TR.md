@@ -4,7 +4,7 @@
 
 **Resmî site:** https://burakeymen052015.github.io/osmanli-son-kusatma/
 
-**Android APK v1.2:** https://github.com/burakeymen052015/osmanli-son-kusatma/releases/download/v1.2/app-debug.apk
+**Android APK v1.3:** https://github.com/burakeymen052015/osmanli-son-kusatma/releases/download/v1.3/app-debug.apk
 
 Site artık tarayıcıdaki HTML oyununu ana oyun olarak açmaz. Ana indirme bağlantısı Android APK dosyasına gider.
 
@@ -25,14 +25,17 @@ Site artık tarayıcıdaki HTML oyununu ana oyun olarak açmaz. Ana indirme bağ
 - `.github/workflows/pages.yml`: Siteyi doğrular ve GitHub Pages'e yayınlar.
 - `.github/workflows/build-apk.yml`: Android APK'yı derler, paket imzasını ve sürüm bilgisini doğrular, GitHub Release'e yükler.
 
-## Android v1.2 değişiklikleri
+## Android v1.3 değişiklikleri
 
 - Joystick ve kamera alanı için ayrı çoklu dokunma kimlikleri.
 - Joystick bırakıldığında hareketin takılı kalmasını önleyen iptal/yakalama temizliği.
 - Koşma tuşunda parmak ekran dışına kayınca durumun takılı kalmasını önleyen kontrol.
 - Daha büyük dokunmatik tuşlar ve daha geniş joystick.
 - Kontrol alanlarında metin seçimi ve uzun basma seçim pencerelerini engelleyen ayarlar.
-- Yatay ekranda kamera alanı ile alt tuşların çakışmasını azaltan yerleşim.
+- Telefonlarda dikey ve yatay ekran dönüşünü destekleyen Android yapılandırması.
+- Yatay ekranda 4 sütunlu kompakt tuş düzeni, daha küçük kamera alanı ve ekran yüksekliğine uyum.
+- Ekran döndüğünde kamera oranını ve çözünürlüğü yeniden hesaplayan görünüm yenilemesi.
+- Osmanlı temalı, animasyonlu yeni yükleme ekranı.
 
 ## Test notu
 
