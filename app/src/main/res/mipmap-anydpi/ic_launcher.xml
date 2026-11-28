@@ -1,11 +1,3 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp" android:height="48dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#65111B" android:pathData="M0,0h108v108h-108z"/>
-    <path android:fillColor="#00000000" android:strokeColor="#D5A94D" android:strokeWidth="2"
-        android:pathData="M54,8 C79,8 100,29 100,54 C100,79 79,100 54,100 C29,100 8,79 8,54 C8,29 29,8 54,8 Z"/>
-    <path android:fillColor="#00000000" android:strokeColor="#F5D27A" android:strokeWidth="3"
-        android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M54,17 C45,27 43,38 50,47 C56,55 68,52 70,43 C72,34 61,29 55,35 C49,41 54,49 61,48 M53,18 C51,34 52,48 54,64 C55,74 51,82 43,88 M55,24 C64,17 73,19 78,26 C83,34 78,42 70,43 M54,38 C43,31 33,35 31,44 C29,54 40,59 49,54 M54,51 C65,59 77,56 80,48 M54,63 C63,69 72,67 77,61 M42,88 C52,83 62,83 72,88"/>
-    <path android:fillColor="#F5D27A" android:pathData="M54,8 L57,14 L54,20 L51,14 Z M43,91 L54,96 L65,91 L54,101 Z"/>
-</vector>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/launcher_icon"
+    android:gravity="fill"/>
