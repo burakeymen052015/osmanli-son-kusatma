@@ -10,6 +10,7 @@ on:
       - 'build.gradle'
       - 'settings.gradle'
       - 'gradle.properties'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 permissions:
@@ -79,5 +80,5 @@ jobs:
             gh release upload v1.2 app/build/outputs/apk/debug/*.apk --clobber
             gh release edit v1.2 --title "Osmanlı: Son Kuşatma v1.2" --notes "Android APK v1.2. Yenilenen tablet dokunmatik kontrolleri, ayrı kamera dokunuş alanı ve daha güvenilir çoklu dokunma desteği."
           else
-            gh release create v1.2 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.2" --notes "Android APK. İndirmek için aşağıdaki APK dosyasına dokunun." --latest
+            gh release create v1.2 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.2" --notes "Android APK v1.2. Yenilenen tablet dokunmatik kontrolleri, ayrı kamera dokunuş alanı ve daha güvenilir çoklu dokunma desteği." --latest
           fi
