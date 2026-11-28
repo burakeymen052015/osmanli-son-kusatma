@@ -24,6 +24,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Download Three.js
+        run: curl -L https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js -o docs/three.min.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
