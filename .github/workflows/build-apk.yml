@@ -55,6 +55,20 @@ jobs:
           test -f app/src/main/java/com/osmanli/sonkusatma/MainActivity.java
           test -f app/src/main/assets/index.html
 
+      - name: Check embedded game JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          html = pathlib.Path('app/src/main/assets/index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script\s*>', html, re.I | re.S)
+          if not scripts:
+              raise SystemExit('No inline game JavaScript found')
+          for index, script in enumerate(scripts):
+              pathlib.Path(f'/tmp/osmanli-inline-{index}.js').write_text(script, encoding='utf-8')
+          print(f'Extracted {len(scripts)} inline script(s)')
+          PY
+          for script in /tmp/osmanli-inline-*.js; do node --check "$script"; done
+
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
