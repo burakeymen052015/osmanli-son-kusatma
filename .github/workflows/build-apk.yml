@@ -94,5 +94,5 @@ jobs:
             gh release upload v1.4 app/build/outputs/apk/debug/*.apk --clobber
             gh release edit v1.4 --title "Osmanlı: Son Kuşatma v1.4" --notes "Android APK v1.4. Minecraft tarzı sol joystick ve sağ aksiyon düzeni, açılıp kapanabilen hızlı koşu, zıplama, kılıç, ok ve etkileşim tuşları; yatay/dikey ekran uyumu."
           else
-            gh release create v1.4 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.4" --notes "Android APK v1.4. Telefonlarda tam ekran yatay/dikey dönüş desteği, yatay ekrana sığan dokunmatik kontroller, daha güvenilir kamera/joystick alanları ve yenilenen yükleme ekranı." --latest
+            gh release create v1.4 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.4" --notes "Android APK v1.4. Minecraft tarzı sol joystick ve sağ aksiyon düzeni, açılıp kapanabilen hızlı koşu, zıplama, kılıç, ok ve etkileşim tuşları; yatay/dikey ekran uyumu." --latest
           fi
