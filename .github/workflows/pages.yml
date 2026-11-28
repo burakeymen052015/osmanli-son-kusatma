@@ -27,7 +27,7 @@ jobs:
           test -s docs/index.html
           test -s docs/oyun.html
           grep -q '<html lang="tr">' docs/index.html
-          grep -q 'href="oyun.html"' docs/index.html
+          grep -q 'releases/download/v1.2/app-debug.apk' docs/index.html
           grep -q '<script src="three.min.js">' docs/oyun.html
       - name: Setup Pages
         uses: actions/configure-pages@v5
