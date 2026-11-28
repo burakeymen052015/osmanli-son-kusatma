@@ -22,10 +22,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate website structure
+        run: |
+          test -s docs/index.html
+          test -s docs/oyun.html
+          grep -q '<html lang="tr">' docs/index.html
+          grep -q 'href="oyun.html"' docs/index.html
+          grep -q '<script src="three.min.js">' docs/oyun.html
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Download Three.js
-        run: curl -L https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js -o docs/three.min.js
+        run: |
+          curl --fail --location --retry 3 https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js -o docs/three.min.js
+          test -s docs/three.min.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
