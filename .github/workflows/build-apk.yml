@@ -3,6 +3,13 @@ name: Build Android APK
 on:
   push:
     branches: [main]
+    paths:
+      - 'app/**'
+      - 'AndroidManifest.xml'
+      - 'MainActivity.java'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
   workflow_dispatch:
 
 permissions:
