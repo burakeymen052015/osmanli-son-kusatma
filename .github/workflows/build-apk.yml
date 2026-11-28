@@ -57,10 +57,17 @@ jobs:
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
+      - name: Verify APK package and signature
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          apksigner verify --verbose "$APK"
+          aapt dump badging "$APK" | grep -F "package: name='com.osmanli.sonkusatma' versionCode='3' versionName='1.2'"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Osmanli-Son-Kusatma-APK
+          name: Osmanli-Son-Kusatma-Android-v1.2
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -68,9 +75,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.1 >/dev/null 2>&1; then
-            gh release upload v1.1 app/build/outputs/apk/debug/*.apk --clobber
-            gh release edit v1.1 --title "Osmanlı: Son Kuşatma v1.1" --notes "Android APK. İndirmek için aşağıdaki APK dosyasına dokunun."
+          if gh release view v1.2 >/dev/null 2>&1; then
+            gh release upload v1.2 app/build/outputs/apk/debug/*.apk --clobber
+            gh release edit v1.2 --title "Osmanlı: Son Kuşatma v1.2" --notes "Android APK v1.2. Yenilenen tablet dokunmatik kontrolleri, ayrı kamera dokunuş alanı ve daha güvenilir çoklu dokunma desteği."
           else
-            gh release create v1.1 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.1" --notes "Android APK. İndirmek için aşağıdaki APK dosyasına dokunun." --latest
+            gh release create v1.2 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.2" --notes "Android APK. İndirmek için aşağıdaki APK dosyasına dokunun." --latest
           fi
