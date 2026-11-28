@@ -77,12 +77,12 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.osmanli.sonkusatma' versionCode='3' versionName='1.2'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.osmanli.sonkusatma' versionCode='4' versionName='1.3'"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Osmanli-Son-Kusatma-Android-v1.2
+          name: Osmanli-Son-Kusatma-Android-v1.3
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -90,9 +90,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.2 >/dev/null 2>&1; then
-            gh release upload v1.2 app/build/outputs/apk/debug/*.apk --clobber
-            gh release edit v1.2 --title "Osmanlı: Son Kuşatma v1.2" --notes "Android APK v1.2. Yenilenen tablet dokunmatik kontrolleri, ayrı kamera dokunuş alanı ve daha güvenilir çoklu dokunma desteği."
+          if gh release view v1.3 >/dev/null 2>&1; then
+            gh release upload v1.3 app/build/outputs/apk/debug/*.apk --clobber
+            gh release edit v1.3 --title "Osmanlı: Son Kuşatma v1.3" --notes "Android APK v1.3. Telefonlarda tam ekran yatay/dikey dönüş desteği, yatay ekrana sığan dokunmatik kontroller, daha güvenilir kamera/joystick alanları ve yenilenen yükleme ekranı."
           else
-            gh release create v1.2 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.2" --notes "Android APK v1.2. Yenilenen tablet dokunmatik kontrolleri, ayrı kamera dokunuş alanı ve daha güvenilir çoklu dokunma desteği." --latest
+            gh release create v1.3 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.3" --notes "Android APK v1.3. Telefonlarda tam ekran yatay/dikey dönüş desteği, yatay ekrana sığan dokunmatik kontroller, daha güvenilir kamera/joystick alanları ve yenilenen yükleme ekranı." --latest
           fi
