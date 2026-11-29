@@ -4,7 +4,7 @@
 
 **Resmî site:** https://burakeymen052015.github.io/osmanli-son-kusatma/
 
-**Android APK v1.6:** https://github.com/burakeymen052015/osmanli-son-kusatma/releases/download/v1.6/app-debug.apk
+**Android APK v1.7:** https://github.com/burakeymen052015/osmanli-son-kusatma/releases/download/v1.7/app-debug.apk
 
 Site artık tarayıcıdaki HTML oyununu ana oyun olarak açmaz. Ana indirme bağlantısı Android APK dosyasına gider.
 
@@ -25,7 +25,7 @@ Site artık tarayıcıdaki HTML oyununu ana oyun olarak açmaz. Ana indirme bağ
 - `.github/workflows/pages.yml`: Siteyi doğrular ve GitHub Pages'e yayınlar.
 - `.github/workflows/build-apk.yml`: Android APK'yı derler, paket imzasını ve sürüm bilgisini doğrular, GitHub Release'e yükler.
 
-## Android v1.6 değişiklikleri
+## Android v1.7 değişiklikleri
 
 - Joystick ve kamera alanı için ayrı çoklu dokunma kimlikleri.
 - Joystick bırakıldığında hareketin takılı kalmasını önleyen iptal/yakalama temizliği.
@@ -44,9 +44,18 @@ Site artık tarayıcıdaki HTML oyununu ana oyun olarak açmaz. Ana indirme bağ
 GitHub Actions derlemesi APK'nın oluşturulduğunu ve imzalandığını doğrular. Gerçek Android cihazda oyun açılışı, dokunmatik kontrol hissi, kayıt/yükleme ve performans ayrıca denenmelidir. Gerçek cihaz testi yapılmadan kusursuz çalışma iddiasında bulunulmaz.
 
 
-## v1.6 değişiklikleri
+## v1.7 değişiklikleri
 
 - Sancak gerektirmeyen görevler düşmanlar yenilince komutana dönüş aşamasına geçer.
 - Kale savunması üç düşman dalgası ve aralıklı, önceden işaretlenen topçu efektleri içerir.
 - Kamera, ayrı kamera alanı olmadan oyun ekranını sürükleyerek döndürülür.
 - Dost ve düşman askerlerinin kıyafet renkleri ve görünüşleri çeşitlendirilir; okçuların yayları görünür.
+
+
+## v1.7 değişiklikleri
+
+- Sancak ele geçirme şartı olmayan görevler sancak istemeden tamamlanır.
+- Kanije, kale avlusunda başlayan ve üç dalga süren özel savunma görevidir.
+- Kamera, arayüz tuşlarına dokunmadan oyun alanını sürükleyerek çevrilir.
+- Kara seferlerinde dost atlı muhafızlar görünür; askerlerin kıyafetleri ve birlik rolleri çeşitlendirilir.
+- Kanije savunması, birlikler dağılırsa başarısız olabilir.
