@@ -3226,6 +3226,15 @@ function v24UpdateOperation(dt){if(isCityHub){const hud=$('v24OperationHud');if(
    }
   });
  };
+ // setup() ana yamalardan önce çalıştığı için o anda açık olan sahneyi de düzelt.
+ if(objectiveMarker)objectiveMarker.visible=false;
+ allies.forEach(a=>v28SoldierKit(a,'ally',a&&a.userData&&a.userData.role||'infantry'));
+ enemies.forEach(e=>v28SoldierKit(e,'enemy',e&&e.userData&&e.userData.role||'infantry'));
+ if(scene)scene.traverse(o=>{
+  if(o.userData&&o.userData.kind==='friendlyCavalry'&&o.userData.rider){
+   v28SoldierKit(o.userData.rider,'ally','cavalry');
+  }
+ });
  showToast('28.0 · Kamera, sancaksız görev akışı ve farklı asker kıyafetleri yüklendi.');
 })();
 
