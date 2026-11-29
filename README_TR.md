@@ -4,7 +4,7 @@
 
 **Resmî site:** https://burakeymen052015.github.io/osmanli-son-kusatma/
 
-**Android APK v1.8:** https://github.com/burakeymen052015/osmanli-son-kusatma/releases/download/v1.8/app-debug.apk
+**Android APK v1.9:** https://github.com/burakeymen052015/osmanli-son-kusatma/releases/download/v1.9/app-debug.apk
 
 Site artık tarayıcıdaki HTML oyununu ana oyun olarak açmaz. Ana indirme bağlantısı Android APK dosyasına gider.
 
@@ -61,7 +61,7 @@ GitHub Actions derlemesi APK'nın oluşturulduğunu ve imzalandığını doğrul
 - Kanije savunması, birlikler dağılırsa başarısız olabilir.
 
 
-## v1.8 düzeltmeleri
+## v1.9 düzeltmeleri
 
 - Önceki 26.0 ve 27.0 yamalarının ana oyun kapsamı dışında kalmasına neden olan kapanış hatası giderildi; yamalar artık oyun değişkenlerine erişebiliyor.
 - Kamera alanı düğmesi kaldırıldı; arayüz tuşları dışındaki oyun ekranı sürüklenerek döndürülebilir.
