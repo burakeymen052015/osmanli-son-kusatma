@@ -106,9 +106,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.7 >/dev/null 2>&1; then
-            gh release upload v1.7 app/build/outputs/apk/debug/*.apk --clobber
-            gh release edit v1.7 --title "Osmanlı: Son Kuşatma v1.7" --notes "Android APK v1.7. Sancak kilitlenmesi düzeltmesi, sürüklemeli kamera, Kanije kale savunması, dost atlılar ve farklı asker görünümleri."
+          if gh release view v1.8 >/dev/null 2>&1; then
+            gh release upload v1.8 app/build/outputs/apk/debug/*.apk --clobber
+            gh release edit v1.8 --title "Osmanlı: Son Kuşatma v1.8" --notes "Android APK v1.8. Repaired patch scope, full-screen drag camera, flag-free mission completion, and visibly distinct soldier uniforms."
           else
-            gh release create v1.7 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.7" --notes "Android APK v1.7. Sancak kilitlenmesi düzeltmesi, sürüklemeli kamera, Kanije kale savunması, dost atlılar ve farklı asker görünümleri." --latest
+            gh release create v1.8 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.8" --notes "Android APK v1.8. Repaired patch scope, full-screen drag camera, flag-free mission completion, and visibly distinct soldier uniforms." --latest
           fi
