@@ -65,6 +65,9 @@ jobs:
               'full-screen drag input is installed': "document.addEventListener('pointerdown',v26DragStart,{capture:true,passive:false})" in html,
               'flag-free quest transition is installed': 'quest===2&&enemies.length===0' in html,
               'distinct soldier kits are installed': 'v28SoldierKit' in html,
+              'same-side crowd separation is installed': 'Same-side spacing only' in html,
+              'cavalry target distribution is installed': 'assignedTargets' in html,
+              'friendly cavalry can be targeted by enemies': "mountedEscorts.filter(o=>o&&o.parent&&o.userData.hp>0)" in html,
           }
           for label, ok in checks.items():
               print(('PASS' if ok else 'FAIL') + ': ' + label)
@@ -93,12 +96,12 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.osmanli.sonkusatma' versionCode='9' versionName='1.8'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.osmanli.sonkusatma' versionCode='10' versionName='1.9'"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Osmanli-Son-Kusatma-Android-v1.8
+          name: Osmanli-Son-Kusatma-Android-v1.9
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -106,9 +109,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.8 >/dev/null 2>&1; then
-            gh release upload v1.8 app/build/outputs/apk/debug/*.apk --clobber
-            gh release edit v1.8 --title "Osmanlı: Son Kuşatma v1.8" --notes "Android APK v1.8. Repaired patch scope, full-screen drag camera, flag-free mission completion, and visibly distinct soldier uniforms."
+          if gh release view v1.9 >/dev/null 2>&1; then
+            gh release upload v1.9 app/build/outputs/apk/debug/*.apk --clobber
+            gh release edit v1.9 --title "Osmanlı: Son Kuşatma v1.9" --notes "Android APK v1.9. Repaired patch scope, full-screen drag camera, flag-free mission completion, and visibly distinct soldier uniforms."
           else
-            gh release create v1.8 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.8" --notes "Android APK v1.8. Repaired patch scope, full-screen drag camera, flag-free mission completion, and visibly distinct soldier uniforms." --latest
+            gh release create v1.9 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.9" --notes "Android APK v1.9. Repaired patch scope, full-screen drag camera, flag-free mission completion, and visibly distinct soldier uniforms." --latest
           fi
