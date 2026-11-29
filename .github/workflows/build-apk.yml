@@ -77,12 +77,12 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.osmanli.sonkusatma' versionCode='7' versionName='1.6'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.osmanli.sonkusatma' versionCode='8' versionName='1.7'"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Osmanli-Son-Kusatma-Android-v1.6
+          name: Osmanli-Son-Kusatma-Android-v1.7
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -90,9 +90,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.6 >/dev/null 2>&1; then
-            gh release upload v1.6 app/build/outputs/apk/debug/*.apk --clobber
-            gh release edit v1.6 --title "Osmanlı: Son Kuşatma v1.6" --notes "Android APK v1.6. Sancaksız görev ilerlemesi, sürüklemeli kamera, üç dalgalı kale savunması ve çeşitlendirilmiş asker görünüşleri."
+          if gh release view v1.7 >/dev/null 2>&1; then
+            gh release upload v1.7 app/build/outputs/apk/debug/*.apk --clobber
+            gh release edit v1.7 --title "Osmanlı: Son Kuşatma v1.7" --notes "Android APK v1.7. Sancak kilitlenmesi düzeltmesi, sürüklemeli kamera, Kanije kale savunması, dost atlılar ve farklı asker görünümleri."
           else
-            gh release create v1.6 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.6" --notes "Android APK v1.6. Sancaksız görev ilerlemesi, sürüklemeli kamera, üç dalgalı kale savunması ve çeşitlendirilmiş asker görünüşleri." --latest
+            gh release create v1.7 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.7" --notes "Android APK v1.7. Sancak kilitlenmesi düzeltmesi, sürüklemeli kamera, Kanije kale savunması, dost atlılar ve farklı asker görünümleri." --latest
           fi
