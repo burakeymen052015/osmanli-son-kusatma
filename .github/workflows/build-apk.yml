@@ -77,12 +77,12 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.osmanli.sonkusatma' versionCode='6' versionName='1.5'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.osmanli.sonkusatma' versionCode='7' versionName='1.6'"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Osmanli-Son-Kusatma-Android-v1.5
+          name: Osmanli-Son-Kusatma-Android-v1.6
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -90,9 +90,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.5 >/dev/null 2>&1; then
-            gh release upload v1.5 app/build/outputs/apk/debug/*.apk --clobber
-            gh release edit v1.5 --title "Osmanlı: Son Kuşatma v1.5" --notes "Android APK v1.5. Büyütülmüş klasik dokunmatik kontroller, altı farklı gün ışığı atmosferi, bağlama uygun sancak kullanımı ve deniz güvertesi geçiş düzeltmesi."
+          if gh release view v1.6 >/dev/null 2>&1; then
+            gh release upload v1.6 app/build/outputs/apk/debug/*.apk --clobber
+            gh release edit v1.6 --title "Osmanlı: Son Kuşatma v1.6" --notes "Android APK v1.6. Büyütülmüş klasik dokunmatik kontroller, altı farklı gün ışığı atmosferi, bağlama uygun sancak kullanımı ve deniz güvertesi geçiş düzeltmesi."
           else
-            gh release create v1.5 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.5" --notes "Android APK v1.5. Büyütülmüş klasik dokunmatik kontroller, altı farklı gün ışığı atmosferi, bağlama uygun sancak kullanımı ve deniz güvertesi geçiş düzeltmesi." --latest
+            gh release create v1.6 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.6" --notes "Android APK v1.6. Büyütülmüş klasik dokunmatik kontroller, altı farklı gün ışığı atmosferi, bağlama uygun sancak kullanımı ve deniz güvertesi geçiş düzeltmesi." --latest
           fi
