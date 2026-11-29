@@ -92,7 +92,7 @@ jobs:
         run: |
           if gh release view v1.6 >/dev/null 2>&1; then
             gh release upload v1.6 app/build/outputs/apk/debug/*.apk --clobber
-            gh release edit v1.6 --title "Osmanlı: Son Kuşatma v1.6" --notes "Android APK v1.6. Büyütülmüş klasik dokunmatik kontroller, altı farklı gün ışığı atmosferi, bağlama uygun sancak kullanımı ve deniz güvertesi geçiş düzeltmesi."
+            gh release edit v1.6 --title "Osmanlı: Son Kuşatma v1.6" --notes "Android APK v1.6. Sancaksız görev ilerlemesi, sürüklemeli kamera, üç dalgalı kale savunması ve çeşitlendirilmiş asker görünüşleri."
           else
-            gh release create v1.6 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.6" --notes "Android APK v1.6. Büyütülmüş klasik dokunmatik kontroller, altı farklı gün ışığı atmosferi, bağlama uygun sancak kullanımı ve deniz güvertesi geçiş düzeltmesi." --latest
+            gh release create v1.6 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.6" --notes "Android APK v1.6. Sancaksız görev ilerlemesi, sürüklemeli kamera, üç dalgalı kale savunması ve çeşitlendirilmiş asker görünüşleri." --latest
           fi
