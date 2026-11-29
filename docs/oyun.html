@@ -2877,7 +2877,8 @@ function v24UpdateOperation(dt){if(isCityHub){const hud=$('v24OperationHud');if(
  function v26Canvas(){return renderer&&renderer.domElement?renderer.domElement:null;}
  const v26DragStart=e=>{
   const canvas=v26Canvas();
-  if(!canvas||e.target!==canvas||dialogOpen||isCityHub)return;
+  const blocked=e.target&&e.target.closest&&e.target.closest('#controls,.stick,.actions,#quickControls,#gameMenuPanel,#hubPanel,#dialog,#storePanel,#abilityPanel,#commandPanel,#miniMap,button,input,textarea,select');
+  if(!canvas||blocked||dialogOpen||isCityHub)return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
   v26Pointer=e.pointerId;v26LastX=e.clientX;v26LastY=e.clientY;
   try{canvas.setPointerCapture(e.pointerId);}catch(_){}
@@ -2924,7 +2925,7 @@ function v24UpdateOperation(dt){if(isCityHub){const hud=$('v24OperationHud');if(
   v26SiegeImpacts=[];
   v26LoadChapter(index);
   const c=campaign[index];
-  if(c&&c.kind==='siege'&&player){
+  if(c&&c.name==='Kanije Savunması'&&player){
    // Başlangıç noktası kale avlusunun iç tarafında; komutan da avluda bekler.
    player.position.set(0,0,-11);
    checkpoint={chapter,x:player.position.x,z:player.position.z,hp:maxHp};
@@ -2945,8 +2946,8 @@ function v24UpdateOperation(dt){if(isCityHub){const hud=$('v24OperationHud');if(
  const v26SpawnEnemies=spawnChapterEnemies;
  spawnChapterEnemies=function(c){
   v26SpawnEnemies(c);
-  v26SiegeActive=!!(c&&c.kind==='siege');v26SiegeWave=v26SiegeActive?1:0;v26SiegeClock=10;
-  if(v26SiegeActive){setMission('KALE SAVUNMASI · İlk düşman dalgasını durdur.');showToast('Kale savunması başladı! Avluyu koru.');}
+  v26SiegeActive=!!(c&&c.name==='Kanije Savunması');v26SiegeWave=v26SiegeActive?1:0;v26SiegeClock=10;
+  if(v26SiegeActive){if(typeof v24Operation!=='undefined'&&v24Operation){v24ClearOperationObjects();v24Operation.done=true;const hud=$('v24OperationHud');if(hud)hud.style.display='none';}setMission('KANİJE SAVUNMASI · 1/3 dalga · Kaleyi içeriden koru.');showToast('Kanije savunması başladı! Üç dalga boyunca avluyu koru.');}
  };
  const v26EnemyDefeated=enemyDefeated;
  enemyDefeated=function(e){
@@ -3023,6 +3024,67 @@ function v24UpdateOperation(dt){if(isCityHub){const hud=$('v24OperationHud');if(
  update=function(dt,t){v26Update(dt,t);v26UpdateSiege(dt);};
  showToast('26.0 · Sancak görevi düzeltmesi, sürüklemeli kamera ve kale savunması hazır.');
 })();
+
+/* 27.0 — görev hedefleri ve dost atlı birlikleri */
+(function v27MissionAndCavalry(){
+ 'use strict';
+ campaign.forEach(c=>{
+  if(c.name==='Kanije Savunması') c.objective='Kanije Kalesi’nin avlusunu içeriden savun. Üç düşman dalgasını durdur ve kaleyi koru.';
+  else if(c.kind==='naval') c.objective='Kendi geminin güvertesini koru, düşman mürettebatını yen ve komutana dön.';
+  else if(c.kind==='siege') c.objective='Kale çevresindeki düşman birliklerini yen ve komutana dön.';
+  else if(c.kind==='island') c.objective='Ada kıyısındaki düşman birliklerini yen ve komutana dön.';
+  else c.objective='Savaş alanındaki düşman birliklerini yen ve komutana dön.';
+ });
+ let mountedEscorts=[];
+ const oldLoad=loadChapter;
+ loadChapter=function(index){
+  for(const unit of mountedEscorts){if(unit&&unit.parent)unit.parent.remove(unit);}
+  mountedEscorts=[];
+  oldLoad(index);
+  const c=campaign[index];
+  if(!c||c.kind==='naval'||c.name==='Kanije Savunması'||!player||!scene)return;
+  for(let i=0;i<2;i++){
+   const mount=makeHorse();
+   mount.position.set(player.position.x+(i===0?-5:5),0,player.position.z+5+(i*1.8));
+   mount.rotation.y=i===0?.18:-.18;
+   mount.userData.kind='friendlyCavalry';
+   mount.userData.speed=2.2;
+   const rider=mount.userData.rider;
+   if(rider&&rider.userData){
+    if(rider.userData.body&&rider.userData.body.material)rider.userData.body.material.color.set(i===0?'#344b60':'#6a4939');
+    if(rider.userData.helmet&&rider.userData.helmet.material)rider.userData.helmet.material.color.set(i===0?'#b28c50':'#87969a');
+    rider.userData.label=makeNameLabel(rider,i===0?'DOST ATLI MUHAFIZ':'AKINCI ATLI BİRLİĞİ',i===0?'#d7e6d2':'#f1d19a');
+   }
+   scene.add(mount);mountedEscorts.push(mount);
+  }
+ };
+ const oldDefeated=enemyDefeated;
+ enemyDefeated=function(enemy){
+  oldDefeated(enemy);
+  const c=campaign[chapter-1];
+  if(c&&c.name!=='Kanije Savunması'&&enemies.length===0&&(quest===2||quest===3)){
+   quest=3;coopEmit('quest_state',{chapter,quest:3});
+   if(typeof v24Operation!=='undefined'&&v24Operation){
+    v24ClearOperationObjects();v24Operation.done=true;
+    const hud=$('v24OperationHud');if(hud)hud.style.display='none';
+   }
+   setMission('Düşman birlikleri yenildi. Komutana dön ve zaferi bildir.');
+   showToast('Görev hedefi tamamlandı. Sancak aramana gerek yok.');
+  }
+ };
+ let defenseLossShown=false;
+ const oldUpdate=update;
+ update=function(dt,t){
+  oldUpdate(dt,t);
+  if(chapter>0&&campaign[chapter-1]&&campaign[chapter-1].name==='Kanije Savunması'&&quest===1&&!defenseLossShown&&(hp<=0||(allies.length===0&&hp<maxHp*.3))){
+   defenseLossShown=true;quest=0;
+   setMission('Savunma çöktü. Kanije düşmanların eline geçti.');
+   openDialog('KANİJE DÜŞTÜ','Savunma hattı dağıldı. Bu sefer başarısız oldu. Yeniden denemek için komutanla konuş.',()=>{defenseLossShown=false;loadChapter(chapter-1);},'YENİDEN DENE');
+  }
+  if(quest===3)defenseLossShown=false;
+ };
+})();
+
 </script><!-- 21.0: İmparatorluk Divanı, 12 eyalet, kalıcı ekonomi, ordu ve donanma yönetimi -->
 <!-- 24.4 targeted fixes: naval safe spawn, squad combat AI, continue progression, preview refresh, mounted cosmetics. -->
 </body></html>
