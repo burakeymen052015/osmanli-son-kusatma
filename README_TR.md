@@ -4,7 +4,7 @@
 
 **Resmî site:** https://burakeymen052015.github.io/osmanli-son-kusatma/
 
-**Android APK v1.4:** https://github.com/burakeymen052015/osmanli-son-kusatma/releases/download/v1.4/app-debug.apk
+**Android APK v1.5:** https://github.com/burakeymen052015/osmanli-son-kusatma/releases/download/v1.5/app-debug.apk
 
 Site artık tarayıcıdaki HTML oyununu ana oyun olarak açmaz. Ana indirme bağlantısı Android APK dosyasına gider.
 
@@ -25,7 +25,7 @@ Site artık tarayıcıdaki HTML oyununu ana oyun olarak açmaz. Ana indirme bağ
 - `.github/workflows/pages.yml`: Siteyi doğrular ve GitHub Pages'e yayınlar.
 - `.github/workflows/build-apk.yml`: Android APK'yı derler, paket imzasını ve sürüm bilgisini doğrular, GitHub Release'e yükler.
 
-## Android v1.4 değişiklikleri
+## Android v1.5 değişiklikleri
 
 - Joystick ve kamera alanı için ayrı çoklu dokunma kimlikleri.
 - Joystick bırakıldığında hareketin takılı kalmasını önleyen iptal/yakalama temizliği.
