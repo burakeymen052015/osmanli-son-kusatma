@@ -61,7 +61,7 @@ jobs:
           from pathlib import Path
           html = Path('app/src/main/assets/index.html').read_text(encoding='utf-8')
           checks = {
-              'runtime patches remain inside the game closure': '\\n})();\\n\\n/* 26.0' not in html,
+              'runtime patches remain inside the game closure': '\n})();\n\n})();\n\n/* 26.0' not in html,
               'full-screen drag input is installed': "document.addEventListener('pointerdown',v26DragStart,{capture:true,passive:false})" in html,
               'flag-free quest transition is installed': 'quest===2&&enemies.length===0' in html,
               'distinct soldier kits are installed': 'v28SoldierKit' in html,
