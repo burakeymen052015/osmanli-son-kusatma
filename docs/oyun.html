@@ -698,16 +698,16 @@ function openCustomize(){$('gameMenuPanel').classList.remove('open');$('storePan
 function closeCustomize(){$('customizePanel').classList.remove('open');saveProgress(true);}
 function collidesAt(obj,x,z){
  const radius=riding?0.85:0.48;
- if(seaMode){const onDeck=seaWalkAreas.some(a=>x>=a.x1&&x<=a.x2&&z>=a.z1&&z<=a.z2);if(!onDeck)return true;}
- const remotePeople=(typeof coopNet!=='undefined'?[...coopNet.remoteMeshes.values()]:[]);const people=[player,...allies,...enemies,...npcs,...remotePeople].filter(v=>v&&v!==obj&&v.visible!==false);
- for(const v of people){const d=Math.hypot(x-v.position.x,z-v.position.z);if(d<.78)return true;}
+ /* Denizden düşme kontrolü hareket sonrasında yapılır. */
+ /* Dinamik askerler birbirlerini fiziksel duvar gibi engellemez; birlik aralığını AI düzenler. */
  for(const item of world){
    if(item.userData && item.userData.noCollision)continue;
    const b=new THREE.Box3().setFromObject(item);
    if(!Number.isFinite(b.min.x))continue;
    // Wall/building groups use their actual world-space bounds.
    if(item.userData && item.userData.solid){
-     if(x+radius>b.min.x&&x-radius<b.max.x&&z+radius>b.min.z&&z-radius<b.max.z&&b.max.y>0.7)return true;
+     const feetY=(obj&&obj.position&&Number.isFinite(obj.position.y))?obj.position.y:0;
+      if(x+radius>b.min.x&&x-radius<b.max.x&&z+radius>b.min.z&&z-radius<b.max.z&&b.max.y>0.7&&feetY<b.max.y-.12)return true;
    } else {
      const p=item.position;
      const rr=(item.userData&&item.userData.radius)||1.05;
@@ -3237,6 +3237,220 @@ function v24UpdateOperation(dt){if(isCityHub){const hud=$('v24OperationHud');if(
  });
  showToast('28.0 · Kamera, sancaksız görev akışı ve farklı asker kıyafetleri yüklendi.');
 })();
+
+
+/* 29.0 — deniz güvertesi, engel aşma, birlik yapay zekâsı ve at etkileşimi */
+(function v29FieldRepair(){
+ 'use strict';
+ const style=document.createElement('style');
+ style.id='v29FieldRepairStyle';
+ style.textContent='#controls #horse{display:none!important}#controls #dismountBtn{display:none!important;grid-column:3;grid-row:3;background:linear-gradient(145deg,#8c3932,#54231f)!important;border-color:#f0b49a!important}#controls #dismountBtn.visible{display:flex!important}#controls #dismountBtn .controlIcon{font-size:25px!important}';
+ document.head.appendChild(style);
+
+ // Zıplama yüksekliği zemine eklenir; deniz görevlerinde güverte kotu korunur.
+ performJump=function(){if(riding||!player||jumpHeight>.02)return;jumpVelocity=9.8;};
+ updateJump=function(dt){
+  if(!player)return;
+  const baseY=seaMode?1.32:0;
+  if(riding){jumpVelocity=0;jumpHeight=0;player.position.y=baseY;return;}
+  if(jumpHeight>0||jumpVelocity>0){
+   jumpVelocity-=19*dt;jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt);
+   if(jumpHeight===0)jumpVelocity=0;
+  }
+  player.position.y=baseY+jumpHeight;
+ };
+
+ // Etkileşim tuşu, yakındaki atı otomatik olarak seçer.
+ const baseInteract=interact;
+ interact=function(){
+  if(!riding&&player&&horse&&horse.visible&&!horseBroken&&player.position.distanceTo(horse.position)<4){toggleHorse();return;}
+  return baseInteract();
+ };
+
+ // AT düğmesi kalkar; yalnızca biniliyken X düğmesi görünür.
+ const dismount=document.createElement('button');
+ dismount.id='dismountBtn';dismount.className='act';dismount.type='button';
+ dismount.setAttribute('aria-label','Attan in');
+ dismount.innerHTML='<span class="controlIcon">✕</span><small>İN</small>';
+ const actions=document.querySelector('#controls .actions');
+ if(actions)actions.appendChild(dismount);
+ function refreshDismount(){dismount.classList.toggle('visible',!!(riding&&!horseBroken));}
+ dismount.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(riding)toggleHorse();refreshDismount();});
+
+ // Attan inerken boş bir yan konum aranır.
+ const baseToggleHorse=toggleHorse;
+ toggleHorse=function(){
+  if(riding&&player&&horse){
+   riding=false;player.visible=true;
+   if(horse.userData&&horse.userData.rider)horse.userData.rider.visible=false;
+   const dirs=[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]];
+   let placed=false;
+   for(const [dx,dz] of dirs){
+    const x=horse.position.x+dx*1.65,z=horse.position.z+dz*1.65;
+    if(!collidesAt(player,x,z)){player.position.set(x,0,z);placed=true;break;}
+   }
+   if(!placed)player.position.set(horse.position.x+1.8,0,horse.position.z);
+   updateHorseHud();showToast('Attan indin.');
+  }else baseToggleHorse();
+  refreshDismount();
+ };
+
+ // Askerler birbirini fiziksel duvar gibi engellemez; sıkışınca yan rotayı dener.
+ function moveWithDetour(unit,dx,dz,speed,dt){
+  if(!unit||!unit.position)return false;
+  const sx=unit.position.x,sz=unit.position.z;
+  moveEntity(unit,dx,dz,speed,dt);
+  if(Math.hypot(unit.position.x-sx,unit.position.z-sz)>.012)return true;
+  for(const angle of [.62,-.62,1.12,-1.12,Math.PI/2,-Math.PI/2,Math.PI]){
+   const rx=dx*Math.cos(angle)-dz*Math.sin(angle),rz=dx*Math.sin(angle)+dz*Math.cos(angle);
+   moveEntity(unit,rx,rz,speed,dt);
+   if(Math.hypot(unit.position.x-sx,unit.position.z-sz)>.012)return true;
+  }
+  return false;
+ }
+ function aliveEnemies(){return enemies.filter(e=>e&&e.parent&&!e.userData.dead&&e.userData.hp>0);}
+ function pickTarget(ally,index,assigned,archersOnly=false){
+  let list=aliveEnemies();
+  if(archersOnly){const archers=list.filter(e=>e.userData.role==='archer');if(archers.length)list=archers;}
+  if(!list.length)return null;
+  const wantsCavalry=index%4===0,wantsArcher=index%4===1;
+  list.sort((a,b)=>{
+   const score=e=>{
+    const d=Math.hypot(e.position.x-ally.position.x,e.position.z-ally.position.z);
+    const cavalry=e.userData.role==='cavalry',archer=e.userData.role==='archer';
+    return d+(wantsCavalry&&!cavalry?7:0)+(wantsArcher&&!archer?4:0)+(assigned.get(e)||0)*7;
+   };
+   return score(a)-score(b);
+  });
+  const target=list[0];assigned.set(target,(assigned.get(target)||0)+1);return target;
+ }
+
+ // Birlik hedefleri paylaşır; piyade ve atlı düşmanlar farklı askerlerce karşılanır.
+ updateAllyOrders=function(dt,t){
+  const assigned=new Map();
+  for(let i=0;i<allies.length;i++){
+   const ally=allies[i];if(!ally||!ally.parent||ally.userData.hp<=0)continue;
+   const ranged=ally.userData.role==='archer';
+   const target=allyOrder===1?nearestEnemy(ally,9):pickTarget(ally,i,assigned,allyOrder===3);
+   if(target){
+    const dx=target.position.x-ally.position.x,dz=target.position.z-ally.position.z,d=Math.hypot(dx,dz)||.001;
+    const radius=ranged?7.2:2.0,angle=(i/Math.max(1,allies.length))*Math.PI*2;
+    const gx=target.position.x+Math.cos(angle)*radius-ally.position.x;
+    const gz=target.position.z+Math.sin(angle)*radius-ally.position.z;
+    if(ranged&&d<4.8){
+     moveWithDetour(ally,-dx/d,-dz/d,2.65,dt);ally.rotation.y=Math.atan2(dx,dz);animateHum(ally,t,true,1.05);
+    }else if(d>radius+.45){
+     const gl=Math.hypot(gx,gz)||1;moveWithDetour(ally,gx/gl,gz/gl,3.0,dt);
+     ally.rotation.y=Math.atan2(gx,gz);animateHum(ally,t,true,1.2);
+    }else{
+     ally.rotation.y=Math.atan2(dx,dz);animateHum(ally,t,false);
+     ally.userData.cool=(ally.userData.cool||0)-dt;
+     if(ally.userData.cool<=0){
+      ally.userData.cool=ranged?1.05:.82;
+      const damage=Math.round((ranged?13:(moraleTimer>0?23:(battleMorale>=70?15:11))+(perkOn('allyTraining')?4:0))*(1+Math.max(0,battleMorale-40)*.0025));
+      target.userData.hp-=damage;target.userData.hit=.2;
+      if(Number.isInteger(target.userData.coopIndex))coopEmit('enemy_hit',{index:target.userData.coopIndex,damage});
+      if(target.userData.boss)updateBossHud(target);
+      if(target.userData.hp<=0)enemyDefeated(target);
+     }
+    }
+   }else{
+    let goal;
+    if(allyOrder===1)goal=ally.userData.holdPosition;
+    else{
+     const spacing=allyFormation==='line'?2.4:1.65;
+     const ox=(i-(allies.length-1)/2)*spacing;
+     const oz=allyFormation==='column'?3.2+i*1.35:3.8+Math.floor(i/2)*1.4;
+     goal=new THREE.Vector3(player.position.x+ox,player.position.y,player.position.z+oz);
+    }
+    const gx=goal.x-ally.position.x,gz=goal.z-ally.position.z,gl=Math.hypot(gx,gz);
+    const limit=allyOrder===1?1:1.8;
+    if(gl>limit){moveWithDetour(ally,gx/gl,gz/gl,allyOrder===1?2.3:2.8,dt);ally.rotation.y=Math.atan2(gx,gz);animateHum(ally,t,true,1.1);}
+    else animateHum(ally,t,false);
+   }
+  }
+ };
+
+ // Dost atlılar artık hedef seçer, hareket eder ve düşmanlara saldırır.
+ function updateFriendlyCavalry(dt,t){
+  if(!scene||(coopNet.connected&&!coopNet.isHost))return;
+  const mounts=scene.children.filter(o=>o&&o.userData&&o.userData.kind==='friendlyCavalry'&&o.userData.rider&&o.visible!==false);
+  mounts.forEach((mount,i)=>{
+   const u=mount.userData;
+   if(!Number.isFinite(u.hp)){u.hp=150;u.maxHp=150;u.cool=.4;}
+   const live=aliveEnemies();
+   let target=null;
+   if(live.length){
+    const wantsCavalry=i%2===0;
+    live.sort((a,b)=>{
+     const score=e=>Math.hypot(e.position.x-mount.position.x,e.position.z-mount.position.z)+(wantsCavalry&&e.userData.role!=='cavalry'?9:0);
+     return score(a)-score(b);
+    });
+    target=live[0];
+   }
+   if(target&&target.parent){
+    const dx=target.position.x-mount.position.x,dz=target.position.z-mount.position.z,d=Math.hypot(dx,dz)||.001;
+    const angle=i*Math.PI,goalX=target.position.x+Math.cos(angle)*2.35,goalZ=target.position.z+Math.sin(angle)*2.35;
+    if(d>2.8){
+     const gx=goalX-mount.position.x,gz=goalZ-mount.position.z,gl=Math.hypot(gx,gz)||1;
+     moveWithDetour(mount,gx/gl,gz/gl,4.1,dt);mount.rotation.y=Math.atan2(gx,gz);animateHum(u.rider,t,true,1.7);
+    }else{
+     animateHum(u.rider,t,false);u.cool=(u.cool||0)-dt;
+     if(u.cool<=0){
+      u.cool=1.05;const damage=17;target.userData.hp-=damage;target.userData.hit=.25;
+      if(Number.isInteger(target.userData.coopIndex))coopEmit('enemy_hit',{index:target.userData.coopIndex,damage});
+      if(target.userData.boss)updateBossHud(target);
+      if(target.userData.hp<=0)enemyDefeated(target);
+     }
+    }
+   }else if(player){
+    const gx=player.position.x+(i===0?-5:5)-mount.position.x,gz=player.position.z+4-mount.position.z,gl=Math.hypot(gx,gz);
+    if(gl>3.8){moveWithDetour(mount,gx/gl,gz/gl,3.1,dt);mount.rotation.y=Math.atan2(gx,gz);animateHum(u.rider,t,true,1.4);}
+    else animateHum(u.rider,t,false);
+   }
+  });
+ }
+
+ // Sıradan asker etiketleri kaldırılır; komutan/boss etiketi kalır.
+ function removeUnitLabel(unit,keep=false){
+  if(!unit||!unit.userData||keep)return;
+  const label=unit.userData.label;if(label&&label.parent)label.parent.remove(label);
+  unit.userData.label=null;
+ }
+ const oldMakeAlly=makeAlly;
+ makeAlly=function(...args){const unit=oldMakeAlly(...args);removeUnitLabel(unit);return unit;};
+ const oldMakeEnemy=makeEnemy;
+ makeEnemy=function(...args){const unit=oldMakeEnemy(...args);removeUnitLabel(unit,!!(unit&&unit.userData&&unit.userData.boss));return unit;};
+ const oldMakeEnemyCavalry=makeEnemyCavalry;
+ makeEnemyCavalry=function(...args){const mount=oldMakeEnemyCavalry(...args);if(mount&&mount.userData&&mount.userData.rider)removeUnitLabel(mount.userData.rider);return mount;};
+ const oldMakeHorse=makeHorse;
+ makeHorse=function(...args){const mount=oldMakeHorse(...args);if(mount&&mount.userData&&mount.userData.rider)removeUnitLabel(mount.userData.rider);return mount;};
+ function hideCurrentLabels(){
+  if(player)removeUnitLabel(player);
+  if(scene)scene.traverse(o=>{
+   if(!o||!o.userData)return;
+   if(o.userData.kind==='ally')removeUnitLabel(o);
+   if(o.userData.kind==='enemy')removeUnitLabel(o,!!o.userData.boss);
+   if(o.userData.kind==='friendlyCavalry'&&o.userData.rider)removeUnitLabel(o.userData.rider);
+  });
+ }
+ hideCurrentLabels();
+ const oldLoadChapter=loadChapter;
+ loadChapter=function(index){oldLoadChapter(index);hideCurrentLabels();};
+
+ // Güverteden ayrılmak artık engellenmez; suya düşen oyuncu kontrol noktasında yeniden doğar.
+ function onDeck(x,z){return Array.isArray(seaWalkAreas)&&seaWalkAreas.some(a=>x>=a.x1&&x<=a.x2&&z>=a.z1&&z<=a.z2);}
+ const oldUpdate=update;
+ update=function(dt,t){
+  oldUpdate(dt,t);
+  if(!isCityHub&&seaMode&&player&&!onDeck(player.position.x,player.position.z))applyPlayerDamage(maxHp+500,'Denize düştün');
+  if(!isCityHub)updateFriendlyCavalry(dt,t);
+  refreshDismount();
+ };
+ refreshDismount();
+ showToast('29.0 · Güverte zemini, suya düşme, birlik hedef paylaşımı ve atlı hücumu düzeltildi.');
+})();
+
 
 })();
 </script><!-- 21.0: İmparatorluk Divanı, 12 eyalet, kalıcı ekonomi, ordu ve donanma yönetimi -->
