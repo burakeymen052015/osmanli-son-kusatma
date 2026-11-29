@@ -2862,39 +2862,37 @@ function v24UpdateOperation(dt){if(isCityHub){const hud=$('v24OperationHud');if(
  window.addEventListener('orientationchange',()=>setTimeout(()=>{if(renderer&&camera){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}},180),{passive:true});
 })();
 
-})();
-
 /* 26.0 — sancaksız görev akışı, ekrana sürükleyerek kamera ve kale savunması */
 (function v26GameplayFixes(){
  'use strict';
  const style=document.createElement('style');
  style.id='v26GameplayFixesStyle';
- style.textContent='#cameraPad{display:none!important}canvas{touch-action:none}';
+ style.textContent='#cameraPad{display:none!important}html,body,#gameCanvas{touch-action:none!important}#gameCanvas{pointer-events:auto}';
  document.head.appendChild(style);
 
- // Kamera artık ayrı bir düğmeye bağlı değil. Oyun alanını sürüklemek görüşü çevirir.
+ // Kamera girdisi oyun ekranının tamamından alınır; ayrı kamera düğmesi kullanılmaz.
  let v26Pointer=null,v26LastX=0,v26LastY=0;
- function v26Canvas(){return renderer&&renderer.domElement?renderer.domElement:null;}
+ const v26BlockedSelector='#controls,.stick,.actions,#quickControls,#gameMenuPanel,#hubPanel,#dialog,#storePanel,#abilityPanel,#commandPanel,#miniMap,#historyPanel,#customizePanel,#coopPanel,#cityInteractionPanel,button,input,textarea,select';
  const v26DragStart=e=>{
-  const canvas=v26Canvas();
-  const blocked=e.target&&e.target.closest&&e.target.closest('#controls,.stick,.actions,#quickControls,#gameMenuPanel,#hubPanel,#dialog,#storePanel,#abilityPanel,#commandPanel,#miniMap,button,input,textarea,select');
-  if(!canvas||blocked||dialogOpen||isCityHub)return;
+  if(v26Pointer!==null||!renderer||!renderer.domElement||dialogOpen)return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(e.target&&e.target.closest&&e.target.closest(v26BlockedSelector))return;
   v26Pointer=e.pointerId;v26LastX=e.clientX;v26LastY=e.clientY;
-  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+  if(e.cancelable)e.preventDefault();
  };
  const v26DragMove=e=>{
   if(v26Pointer===null||e.pointerId!==v26Pointer)return;
+  if(e.cancelable)e.preventDefault();
   const dx=e.clientX-v26LastX,dy=e.clientY-v26LastY;
-  yaw+=(settings&&settings.invertCamera?-1:1)*dx*.006;
-  pitch=Math.max(-.65,Math.min(.3,pitch+dy*.003));
+  yaw+=(settings&&settings.invertCamera?-1:1)*dx*.008;
+  pitch=Math.max(-.65,Math.min(.3,pitch+dy*.004));
   v26LastX=e.clientX;v26LastY=e.clientY;
  };
  const v26DragEnd=e=>{if(v26Pointer!==null&&(!e||e.pointerId===v26Pointer))v26Pointer=null;};
- window.addEventListener('pointerdown',v26DragStart,{passive:true});
- window.addEventListener('pointermove',v26DragMove,{passive:true});
- window.addEventListener('pointerup',v26DragEnd,{passive:true});
- window.addEventListener('pointercancel',v26DragEnd,{passive:true});
+ document.addEventListener('pointerdown',v26DragStart,{capture:true,passive:false});
+ document.addEventListener('pointermove',v26DragMove,{capture:true,passive:false});
+ document.addEventListener('pointerup',v26DragEnd,true);
+ document.addEventListener('pointercancel',v26DragEnd,true);
 
  // Askerlerin renkleri, başlıkları ve pelerinleri birbirinden farklı olur.
  const v26Uniforms=['#74372f','#354b60','#586346','#6a5541','#51465e','#8a633d','#39484a','#7b4d45'];
@@ -3085,6 +3083,153 @@ function v24UpdateOperation(dt){if(isCityHub){const hud=$('v24OperationHud');if(
  };
 })();
 
+
+ 
+/* 28.0 — gerçek görev akışı, güvenilir sürüklemeli kamera ve ayırt edilebilir asker modelleri */
+(function v28RepairCoreSystems(){
+ 'use strict';
+
+ // Sancağı ana görev şartı olmaktan çıkar. Eski kayıtlar da quest=2 aşamasında kilitlenmez.
+ campaign.forEach(c=>{c.requiresFlag=false;});
+ const v28BaseMissionText=missionText;
+ missionText=function(){
+  if(quest===2)return 'Hedef tamamlandı. Komutana dön ve zaferi bildir.';
+  return v28BaseMissionText();
+ };
+ const v28BaseSetMission=setMission;
+ setMission=function(message){
+  const c=campaign[chapter-1];
+  if(c&&c.name!=='Kanije Savunması'&&/sancak|bayrak|hedef tuşuna/i.test(String(message))){
+   message='Düşman birlikleri yenildi. Komutana dön ve zaferi bildir.';
+  }
+  return v28BaseSetMission(message);
+ };
+ const v28BaseUpdate=update;
+ update=function(dt,t){
+  v28BaseUpdate(dt,t);
+  const c=campaign[chapter-1];
+  if(!isCityHub&&c&&c.name!=='Kanije Savunması'&&quest===2&&enemies.length===0){
+   quest=3;
+   coopEmit('quest_state',{chapter,quest:3});
+   if(typeof v24Operation!=='undefined'&&v24Operation){
+    v24ClearOperationObjects();v24Operation.done=true;
+    const hud=$('v24OperationHud');if(hud)hud.style.display='none';
+   }
+   setMission('Düşman birlikleri yenildi. Komutana dön ve zaferi bildir.');
+   showToast('Düşman birlikleri yenildi. Artık sancak aramadan komutana dönebilirsin.');
+   updateHud();
+  }
+ };
+ const v28BaseInteract=interact;
+ interact=function(){
+  if(!isCityHub&&quest===2&&enemies.length===0){
+   quest=3;
+   coopEmit('quest_state',{chapter,quest:3});
+   setMission('Hedef tamamlandı. Komutana dön ve zaferi bildir.');
+  }
+  return v28BaseInteract();
+ };
+
+ // Harita sancakları yalnızca kuşatma bağlamında dekor olarak kalır.
+ const v28BaseAddFlag=addFlag;
+ addFlag=function(...args){
+  const flag=v28BaseAddFlag(...args);
+  if(flag&&flag.userData)flag.userData.v28CampaignFlag=true;
+  return flag;
+ };
+ const v28BaseBuildCampaignMap=buildCampaignMap;
+ buildCampaignMap=function(c){
+  v28BaseBuildCampaignMap(c);
+  if(scene){
+   scene.traverse(o=>{
+    if(o.userData&&o.userData.v28CampaignFlag)o.visible=!!(c&&c.kind==='siege');
+   });
+  }
+  if(objectiveMarker)objectiveMarker.visible=false;
+ };
+
+ // Birimlere yalnızca renk değil, silueti farklı kıyafet katmanları ekle.
+ function v28SoldierKit(unit,team,role){
+  if(!unit||!unit.userData||unit.userData.v28Kit)return;
+  const u=unit.userData;
+  const ally=team==='ally';
+  const variant=Number.isFinite(u.coopAllyIndex)?u.coopAllyIndex:(Number.isFinite(u.coopIndex)?u.coopIndex:Math.floor(Math.random()*7));
+  const allyCoats=['#713b32','#344d62','#536247','#75553d','#4e4662','#3e5b58'];
+  const enemyCoats=['#394b5a','#4b4148','#55564b','#353d48','#625044','#4b3d35'];
+  const trimColors=ally?['#c6a35d','#d0bd91','#9b6947','#8e9a9b']:['#8c9aa1','#ad8c58','#6f747a','#a16c53'];
+  const coat=(ally?allyCoats:enemyCoats)[variant%6];
+  const trim=trimColors[variant%4];
+  const isArcher=role==='archer';
+  const isCavalry=role==='cavalry';
+  const isHeavy=role==='guard'||role==='shield'||role==='boss';
+  if(u.body&&u.body.material)u.body.material.color.set(coat);
+  if(u.helmet&&u.helmet.material)u.helmet.material.color.set(isArcher?'#4e5b45':isHeavy?'#89979c':trim);
+  if(u.cape&&u.cape.material){u.cape.visible=true;u.cape.material.color.set(ally?['#4d2528','#233c55','#314b36','#5a463d'][variant%4]:['#303943','#4b3030','#3e4537','#4b3d35'][variant%4]);}
+  const kit=new THREE.Group();
+  kit.name='Distinctive soldier uniform';
+  unit.add(kit);
+  box(kit,0,1.05,.205,.47,.58,.045,mat(trim,.82,.12));
+  box(kit,0,.78,.015,.65,.12,.39,mat(isArcher?'#756044':trim,.9,.05));
+  box(kit,-.37,1.30,0,.22,.19,.37,mat(isHeavy?'#78858a':coat,.72,.18));
+  box(kit,.37,1.30,0,.22,.19,.37,mat(isHeavy?'#78858a':coat,.72,.18));
+  box(kit,-.40,1.02,.01,.20,.12,.20,mat(trim,.8,.08));
+  box(kit,.40,1.02,.01,.20,.12,.20,mat(trim,.8,.08));
+  box(kit,-.17,.39,.045,.24,.18,.30,mat('#40332b',.95,0));
+  box(kit,.17,.39,.045,.24,.18,.30,mat('#40332b',.95,0));
+  sphere(kit,0,1.24,.242,.075,mat(ally?'#d4b36b':'#a9a9a0',.55,.3));
+  if(isArcher){
+   const hood=sphere(kit,0,1.91,0,.29,mat('#53624b',.95,0));hood.scale.set(1,.72,1);
+   box(kit,0,1.68,-.24,.38,.20,.12,mat('#6a5238',.95,0));
+  }else if(isHeavy||isCavalry){
+   const dome=sphere(kit,0,1.91,0,.29,mat(isCavalry?'#8c7954':'#87949a',.42,.55));dome.scale.set(1,.55,1);
+   cylinder(kit,0,1.82,0,.31,.31,.075,mat(trim,.42,.48),12);
+   box(kit,-.24,1.67,0,.12,.28,.20,mat(trim,.55,.35));
+   box(kit,.24,1.67,0,.12,.28,.20,mat(trim,.55,.35));
+  }else{
+   cylinder(kit,0,1.93,0,.29,.27,.12,mat(ally?'#a77c48':'#626d73',.9,.04),12);
+   box(kit,0,2.02,-.02,.32,.08,.30,mat(coat,.95,0));
+  }
+  if(role==='boss'){
+   cylinder(kit,0,2.18,0,.035,.035,.42,mat('#b68b43',.5,.3),8);
+   sphere(kit,0,2.40,0,.10,mat('#8e302c',.8,0));
+  }
+  if(isCavalry){
+   box(kit,0,.70,-.25,.40,.16,.12,mat('#8a6941',.8,.12));
+  }
+  u.v28Kit=kit;
+  u.v28Uniform={team,role,variant};
+ }
+ const v28BaseMakeAlly=makeAlly;
+ makeAlly=function(...args){
+  const unit=v28BaseMakeAlly(...args);
+  v28SoldierKit(unit,'ally',unit&&unit.userData&&unit.userData.role||'infantry');
+  return unit;
+ };
+ const v28BaseMakeEnemy=makeEnemy;
+ makeEnemy=function(...args){
+  const unit=v28BaseMakeEnemy(...args);
+  v28SoldierKit(unit,'enemy',unit&&unit.userData&&unit.userData.role||'infantry');
+  return unit;
+ };
+ const v28BaseMakeEnemyCavalry=makeEnemyCavalry;
+ makeEnemyCavalry=function(...args){
+  const mount=v28BaseMakeEnemyCavalry(...args);
+  if(mount&&mount.userData&&mount.userData.rider)v28SoldierKit(mount.userData.rider,'enemy','cavalry');
+  return mount;
+ };
+ const v28BaseLoadChapter=loadChapter;
+ loadChapter=function(index){
+  v28BaseLoadChapter(index);
+  if(scene)scene.traverse(o=>{
+   if(o.userData&&o.userData.kind==='friendlyCavalry'&&o.userData.rider){
+    v28SoldierKit(o.userData.rider,'ally','cavalry');
+   }
+  });
+ };
+ showToast('28.0 · Kamera, sancaksız görev akışı ve farklı asker kıyafetleri yüklendi.');
+})();
+
+})();
 </script><!-- 21.0: İmparatorluk Divanı, 12 eyalet, kalıcı ekonomi, ordu ve donanma yönetimi -->
 <!-- 24.4 targeted fixes: naval safe spawn, squad combat AI, continue progression, preview refresh, mounted cosmetics. -->
 </body></html>
