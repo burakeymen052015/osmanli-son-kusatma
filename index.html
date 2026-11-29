@@ -2863,6 +2863,166 @@ function v24UpdateOperation(dt){if(isCityHub){const hud=$('v24OperationHud');if(
 })();
 
 })();
+
+/* 26.0 — sancaksız görev akışı, ekrana sürükleyerek kamera ve kale savunması */
+(function v26GameplayFixes(){
+ 'use strict';
+ const style=document.createElement('style');
+ style.id='v26GameplayFixesStyle';
+ style.textContent='#cameraPad{display:none!important}canvas{touch-action:none}';
+ document.head.appendChild(style);
+
+ // Kamera artık ayrı bir düğmeye bağlı değil. Oyun alanını sürüklemek görüşü çevirir.
+ let v26Pointer=null,v26LastX=0,v26LastY=0;
+ function v26Canvas(){return renderer&&renderer.domElement?renderer.domElement:null;}
+ const v26DragStart=e=>{
+  const canvas=v26Canvas();
+  if(!canvas||e.target!==canvas||dialogOpen||isCityHub)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  v26Pointer=e.pointerId;v26LastX=e.clientX;v26LastY=e.clientY;
+  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+ };
+ const v26DragMove=e=>{
+  if(v26Pointer===null||e.pointerId!==v26Pointer)return;
+  const dx=e.clientX-v26LastX,dy=e.clientY-v26LastY;
+  yaw+=(settings&&settings.invertCamera?-1:1)*dx*.006;
+  pitch=Math.max(-.65,Math.min(.3,pitch+dy*.003));
+  v26LastX=e.clientX;v26LastY=e.clientY;
+ };
+ const v26DragEnd=e=>{if(v26Pointer!==null&&(!e||e.pointerId===v26Pointer))v26Pointer=null;};
+ window.addEventListener('pointerdown',v26DragStart,{passive:true});
+ window.addEventListener('pointermove',v26DragMove,{passive:true});
+ window.addEventListener('pointerup',v26DragEnd,{passive:true});
+ window.addEventListener('pointercancel',v26DragEnd,{passive:true});
+
+ // Askerlerin renkleri, başlıkları ve pelerinleri birbirinden farklı olur.
+ const v26Uniforms=['#74372f','#354b60','#586346','#6a5541','#51465e','#8a633d','#39484a','#7b4d45'];
+ const v26Helmets=['#b28c50','#8d9ba0','#596b7a','#a27a48','#6f777b','#9b5945'];
+ const v26Capes=['#512d32','#263e59','#36533e','#655078','#8a6b37','#39434a','#74483a'];
+ function v26Dress(unit,role){
+  if(!unit||!unit.userData)return;
+  const u=unit.userData;
+  if(u.body&&u.body.material)u.body.material.color.set(v26Uniforms[Math.floor(Math.random()*v26Uniforms.length)]);
+  if(u.helmet&&u.helmet.material)u.helmet.material.color.set(v26Helmets[Math.floor(Math.random()*v26Helmets.length)]);
+  if(u.cape&&u.cape.material){u.cape.visible=Math.random()<.62;u.cape.material.color.set(v26Capes[Math.floor(Math.random()*v26Capes.length)]);}
+  const archer=role==='archer';
+  if(u.bow)u.bow.visible=archer;
+  if(u.sword)u.sword.visible=!archer;
+  u.v26Role=role||'infantry';
+ }
+ const v26MakeEnemy=makeEnemy;
+ makeEnemy=function(...args){const unit=v26MakeEnemy(...args);v26Dress(unit,unit&&unit.userData?unit.userData.role:'infantry');return unit;};
+ const v26MakeAlly=makeAlly;
+ makeAlly=function(...args){const unit=v26MakeAlly(...args);const role=Math.random()<.34?'archer':'infantry';unit.userData.role=role;v26Dress(unit,role);return unit;};
+
+ // Her görevde sancak aranmaz. Mevcut görevler düşmanlar yenilince komutana dönüşle tamamlanır.
+ let v26SiegeActive=false,v26SiegeWave=0,v26SiegeClock=12,v26SiegeImpacts=[];
+ const v26LoadChapter=loadChapter;
+ loadChapter=function(index){
+  v26SiegeActive=false;v26SiegeWave=0;v26SiegeClock=12;
+  for(const item of v26SiegeImpacts){if(item.ring&&item.ring.parent)item.ring.parent.remove(item.ring);}
+  v26SiegeImpacts=[];
+  v26LoadChapter(index);
+  const c=campaign[index];
+  if(c&&c.kind==='siege'&&player){
+   // Başlangıç noktası kale avlusunun iç tarafında; komutan da avluda bekler.
+   player.position.set(0,0,-11);
+   checkpoint={chapter,x:player.position.x,z:player.position.z,hp:maxHp};
+   commanderPosition.set(0,0,9);
+   const commander=npcs.find(n=>n&&n.userData&&n.userData.name===c.commander);
+   if(commander)commander.position.set(0,0,9);
+   allies.forEach((a,i)=>{a.position.set(((i%4)-1.5)*2.1,0,-5+Math.floor(i/4)*2.1);if(a.userData.holdPosition)a.userData.holdPosition.set(a.position.x,0,a.position.z);});
+   if(horse)horse.position.set(4,0,-8);
+   // Kale burçlarında yalnızca görsel amaçlı savunma düzenekleri.
+   for(const side of [-1,1]){
+    const cannon=new THREE.Group();
+    box(cannon,0,.28,0,1.45,.45,1.35,mat('#49372a'));
+    cylinder(cannon,0,.78,0,.2,.24,2.1,mat('#3b4144',.35,.65),12).rotation.x=Math.PI/2;
+    cannon.position.set(side*8,2.15,-26);cannon.rotation.y=side===-1?Math.PI/2:-Math.PI/2;scene.add(cannon);
+   }
+  }
+ };
+ const v26SpawnEnemies=spawnChapterEnemies;
+ spawnChapterEnemies=function(c){
+  v26SpawnEnemies(c);
+  v26SiegeActive=!!(c&&c.kind==='siege');v26SiegeWave=v26SiegeActive?1:0;v26SiegeClock=10;
+  if(v26SiegeActive){setMission('KALE SAVUNMASI · İlk düşman dalgasını durdur.');showToast('Kale savunması başladı! Avluyu koru.');}
+ };
+ const v26EnemyDefeated=enemyDefeated;
+ enemyDefeated=function(e){
+  v26EnemyDefeated(e);
+  if(quest!==1||enemies.length!==0)return;
+  const c=campaign[chapter-1];
+  if(v26SiegeActive&&c&&c.kind==='siege'){
+   if(v26SiegeWave<3){
+    v26SiegeWave++;
+    const count=3+v26SiegeWave;
+    for(let i=0;i<count;i++){
+     const x=(Math.random()-.5)*17,z=-25-Math.random()*7;
+     makeEnemy(x,z,i===count-1?'Muhafız Çavuşu':'Kale Hücum Birliği',i===count-1?105:65,1.65+Math.random()*.35);
+    }
+    if(v26SiegeWave===3)makeEnemyCavalry(-7,-29);
+    quest=1;setMission('KALE SAVUNMASI · Dalga '+v26SiegeWave+'/3 · '+enemies.length+' düşman kaldı.');
+    showToast('Yeni düşman dalgası avluya ulaştı!');
+   }else{
+    quest=3;v26SiegeActive=false;setMission('Kale savunuldu. Komutana dön ve zaferi bildir.');
+    showToast('Kale savunuldu! Komutana dön.');
+   }
+   return;
+  }
+  // Sancak gerektirmeyen seferler doğrudan komutana dönüş aşamasına geçer.
+  if(c&&!c.requiresFlag){
+   quest=3;coopEmit('quest_state',{chapter,quest:3});
+   setMission('Düşman birlikleri yenildi. Komutana dön ve zaferi bildir.');
+   if(typeof v24Operation!=='undefined'&&v24Operation){v24ClearOperationObjects();v24Operation.done=true;const hud=$('v24OperationHud');if(hud)hud.style.display='none';}
+   showToast('Düşman birlikleri yenildi! Sancak aramana gerek yok. Komutana dön.');
+  }
+ };
+
+ // Eski kayıtlarda sancak bekleyen görevler de kilitlenmez.
+ const v26Interact=interact;
+ interact=function(){
+  const c=campaign[chapter-1];
+  if(!isCityHub&&quest===2&&c&&!c.requiresFlag){quest=3;setMission('Görev hedefi tamamlandı. Komutana dön.');showToast('Sancak gerekmiyor. Komutana dön.');return;}
+  return v26Interact();
+ };
+
+ // Kale savunmasında aralıklı, önceden işaretlenen ve kaçınılabilen topçu efektleri.
+ function v26CreateImpact(){
+  if(!scene||!player)return;
+  const x=Math.max(-7,Math.min(7,player.position.x+(Math.random()-.5)*13));
+  const z=Math.max(-24,Math.min(-2,player.position.z+(Math.random()-.5)*16));
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.4,2.1,24),new THREE.MeshBasicMaterial({color:0xffb45c,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));
+  ring.rotation.x=-Math.PI/2;ring.position.set(x,.08,z);scene.add(ring);
+  v26SiegeImpacts.push({ring,x,z,warning:1.35,life:1.8});
+ }
+ function v26UpdateSiege(dt){
+  if(!v26SiegeActive||quest!==1||!scene)return;
+  v26SiegeClock-=dt;
+  if(v26SiegeClock<=0){v26SiegeClock=13+Math.random()*5;v26CreateImpact();}
+  for(let i=v26SiegeImpacts.length-1;i>=0;i--){
+   const hit=v26SiegeImpacts[i];hit.life-=dt;hit.warning-=dt;
+   if(hit.ring&&hit.ring.material){hit.ring.material.opacity=Math.max(0,hit.life/1.8)*(.55+.35*Math.sin(performance.now()*.02));}
+   if(hit.warning<=0&&hit.warning+dt>0){
+    const d=Math.hypot(player.position.x-hit.x,player.position.z-hit.z);
+    if(d<3.2){hp=Math.max(1,hp-12);updateHud();showToast('Kale surlarına topçu ateşi isabet etti! Avluda hareket et.');}
+    for(const ally of [...allies]){
+     if(!ally||!ally.parent)continue;
+     if(Math.hypot(ally.position.x-hit.x,ally.position.z-hit.z)<2.8){
+      ally.userData.hp-=24;
+      if(ally.userData.hp<=0){scene.remove(ally);allies=allies.filter(a=>a!==ally);}
+     }
+    }
+    const burst=new THREE.Mesh(new THREE.SphereGeometry(.58,10,8),new THREE.MeshBasicMaterial({color:0xffa45b,transparent:true,opacity:.78}));
+    burst.position.set(hit.x,.7,hit.z);scene.add(burst);setTimeout(()=>{if(burst.parent)burst.parent.remove(burst);},260);
+   }
+   if(hit.life<=0){if(hit.ring&&hit.ring.parent)hit.ring.parent.remove(hit.ring);v26SiegeImpacts.splice(i,1);}
+  }
+ }
+ const v26Update=update;
+ update=function(dt,t){v26Update(dt,t);v26UpdateSiege(dt);};
+ showToast('26.0 · Sancak görevi düzeltmesi, sürüklemeli kamera ve kale savunması hazır.');
+})();
 </script><!-- 21.0: İmparatorluk Divanı, 12 eyalet, kalıcı ekonomi, ordu ve donanma yönetimi -->
 <!-- 24.4 targeted fixes: naval safe spawn, squad combat AI, continue progression, preview refresh, mounted cosmetics. -->
 </body></html>
