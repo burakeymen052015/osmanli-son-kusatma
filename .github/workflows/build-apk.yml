@@ -55,6 +55,22 @@ jobs:
           test -f app/src/main/java/com/osmanli/sonkusatma/MainActivity.java
           test -f app/src/main/assets/index.html
 
+      - name: Verify game repair hooks
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path('app/src/main/assets/index.html').read_text(encoding='utf-8')
+          checks = {
+              'runtime patches remain inside the game closure': '\\n})();\\n\\n/* 26.0' not in html,
+              'full-screen drag input is installed': "document.addEventListener('pointerdown',v26DragStart,{capture:true,passive:false})" in html,
+              'flag-free quest transition is installed': 'quest===2&&enemies.length===0' in html,
+              'distinct soldier kits are installed': 'v28SoldierKit' in html,
+          }
+          for label, ok in checks.items():
+              print(('PASS' if ok else 'FAIL') + ': ' + label)
+          if not all(checks.values()):
+              raise SystemExit(1)
+          PY
       - name: Check embedded game JavaScript syntax
         run: |
           python3 - <<'PY'
@@ -77,12 +93,12 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.osmanli.sonkusatma' versionCode='8' versionName='1.7'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.osmanli.sonkusatma' versionCode='9' versionName='1.8'"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Osmanli-Son-Kusatma-Android-v1.7
+          name: Osmanli-Son-Kusatma-Android-v1.8
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
