@@ -90,9 +90,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.4 >/dev/null 2>&1; then
-            gh release upload v1.4 app/build/outputs/apk/debug/*.apk --clobber
-            gh release edit v1.4 --title "Osmanlı: Son Kuşatma v1.4" --notes "Android APK v1.4. Minecraft tarzı sol joystick ve sağ aksiyon düzeni, açılıp kapanabilen hızlı koşu, zıplama, kılıç, ok ve etkileşim tuşları; yatay/dikey ekran uyumu."
+          if gh release view v1.5 >/dev/null 2>&1; then
+            gh release upload v1.5 app/build/outputs/apk/debug/*.apk --clobber
+            gh release edit v1.5 --title "Osmanlı: Son Kuşatma v1.5" --notes "Android APK v1.5. Minecraft tarzı sol joystick ve sağ aksiyon düzeni, açılıp kapanabilen hızlı koşu, zıplama, kılıç, ok ve etkileşim tuşları; yatay/dikey ekran uyumu."
           else
-            gh release create v1.4 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.4" --notes "Android APK v1.4. Minecraft tarzı sol joystick ve sağ aksiyon düzeni, açılıp kapanabilen hızlı koşu, zıplama, kılıç, ok ve etkileşim tuşları; yatay/dikey ekran uyumu." --latest
+            gh release create v1.5 app/build/outputs/apk/debug/*.apk --title "Osmanlı: Son Kuşatma v1.5" --notes "Android APK v1.5. Minecraft tarzı sol joystick ve sağ aksiyon düzeni, açılıp kapanabilen hızlı koşu, zıplama, kılıç, ok ve etkileşim tuşları; yatay/dikey ekran uyumu." --latest
           fi
