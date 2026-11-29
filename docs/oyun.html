@@ -2951,7 +2951,7 @@ function v24UpdateOperation(dt){if(isCityHub){const hud=$('v24OperationHud');if(
  const v26EnemyDefeated=enemyDefeated;
  enemyDefeated=function(e){
   v26EnemyDefeated(e);
-  if(quest!==1||enemies.length!==0)return;
+  if((quest!==1&&quest!==2)||enemies.length!==0)return;
   const c=campaign[chapter-1];
   if(v26SiegeActive&&c&&c.kind==='siege'){
    if(v26SiegeWave<3){
