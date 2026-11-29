@@ -4,7 +4,7 @@
 
 **Resmî site:** https://burakeymen052015.github.io/osmanli-son-kusatma/
 
-**Android APK v1.7:** https://github.com/burakeymen052015/osmanli-son-kusatma/releases/download/v1.7/app-debug.apk
+**Android APK v1.8:** https://github.com/burakeymen052015/osmanli-son-kusatma/releases/download/v1.8/app-debug.apk
 
 Site artık tarayıcıdaki HTML oyununu ana oyun olarak açmaz. Ana indirme bağlantısı Android APK dosyasına gider.
 
@@ -59,3 +59,14 @@ GitHub Actions derlemesi APK'nın oluşturulduğunu ve imzalandığını doğrul
 - Kamera, arayüz tuşlarına dokunmadan oyun alanını sürükleyerek çevrilir.
 - Kara seferlerinde dost atlı muhafızlar görünür; askerlerin kıyafetleri ve birlik rolleri çeşitlendirilir.
 - Kanije savunması, birlikler dağılırsa başarısız olabilir.
+
+
+## v1.8 düzeltmeleri
+
+- Önceki 26.0 ve 27.0 yamalarının ana oyun kapsamı dışında kalmasına neden olan kapanış hatası giderildi; yamalar artık oyun değişkenlerine erişebiliyor.
+- Kamera alanı düğmesi kaldırıldı; arayüz tuşları dışındaki oyun ekranı sürüklenerek döndürülebilir.
+- Ana görev artık görünür bir sancağa bağlı değildir; düşmanlar bitince komutana dönüş aşamasına geçer.
+- Sancaklar yalnızca kuşatma haritalarında dekor olarak görünür; ana hedef işareti gizlidir.
+- Dost ve düşman askerlerine belirgin başlık, zırh, omuzluk, kuşak ve kıyafet katmanları eklendi.
+
+Otomatik JavaScript ve APK doğrulaması GitHub Actions üzerinde çalıştırılır. Gerçek cihazda dokunmatik kamera ve oyun içi görünüş kontrolü ayrıca yapılmalıdır.
